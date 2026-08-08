@@ -1,5 +1,5 @@
 #pragma once
-#include <spdlog/spdlog.h>
+//#include <spdlog/spdlog.h>
 #include <string>
 #include <vector>
 #include <any>
@@ -57,7 +57,7 @@ namespace mc
 	public:
 		token_stream parse(const std::string& src)
 		{
-			spdlog::set_level(spdlog::level::debug);
+			//spdlog::set_level(spdlog::level::debug);
 			token_stream out;
 
 			for (int i = 0; i < src.length(); i++) 
