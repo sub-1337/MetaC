@@ -3,17 +3,20 @@
 #include <string>
 #include <vector>
 #include <any>
+#include <iostream>
 
 namespace mc
 {
 	enum class token_type
 	{
 		none,
-		teminal,
-		set,
-		colon, // двоеточие
-		semicolon, // точка с запятой
+		teminalNamed,
+		set,		// =
+		colon,		// :
+		semicolon,	// ;
 		object,
+
+		constant,
 
 		open_bracket_round,
 		close_bracket_round,
@@ -27,7 +30,7 @@ namespace mc
 		quotes_single,
 		quotes_double
 	};
-	enum class terminal
+	enum class terminal_type
 	{
 		none,
 		let
@@ -37,15 +40,16 @@ namespace mc
 	struct token
 	{
 		token_type type = token_type::none;
+		terminal_type terminalType = terminal_type::none;
 		std::any value;
 		template<class T>
-		void setValue(token_type t, T val)
+		void setValue(/*token_type t,*/ T val)
 		{
-			type = t,
+			//type = t,
 			value = val;
 		}
 		template<class T>
-		T getValue()
+		T getValue() const
 		{
 			return std::any_cast<T>(value);
 		}
@@ -54,24 +58,46 @@ namespace mc
 
 	class lexer
 	{
-	public:
-		token_stream parse(const std::string& src)
+	private:
+		bool isSpace(str ch)
 		{
-			//spdlog::set_level(spdlog::level::debug);
-			token_stream out;
+			if (ch == " " || ch == "\t" || ch == "[END]")
+				return true;
+			else
+				return false;
+		}
+		bool isTerminal(str s)
+		{
+			if (s == "let")
+				return true;
+			else
+				return false;
+		}
+		terminal_type parseTerminal(str s)
+		{
+			if (s == "let")
+				return terminal_type::let;
+			else
+				return terminal_type::none;
+		}
+		bool isSpecial(str s)
+		{
+			if (s == "[" || s == "]" || s == ";")
+				return true;
+		}
+		std::vector<str> split(str s, str delimiter) {
+			std::vector<str> result;
+			size_t pos;
 
-			for (int i = 0; i < src.length(); i++) 
-			{
-				auto it = str(1, src[i]);
-				token t;
-				t.setValue<str>(token_type::object, it);
-				//t.setValue(token_type::object, str(*it));
-				out.push_back(t);
-				//*it = std::toupper(*it);
+			while ((pos = s.find(delimiter)) != str::npos) {
+				result.push_back(s.substr(0, pos));
+				s.erase(0, pos + 1);
 			}
 
-
-			return out;
+			result.push_back(s);
+			return result;
 		}
+	public:
+		token_stream parse(const std::string& src);
 	};
 }
